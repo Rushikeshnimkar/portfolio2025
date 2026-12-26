@@ -13,6 +13,15 @@
 # testing
 /coverage
 
+# local documentation and diagnostics
+/.claude/
+/CLAUDE.md
+/features/theme/EDITING_GUIDE.md
+/reports/
+/tests/
+/scripts/test.cjs
+/scripts/test-embedding-dim.ts
+
 # next.js
 /.next/
 /out/

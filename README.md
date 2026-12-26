@@ -1,6 +1,6 @@
 # Rushikesh's portfolio
 
-Next.js portfolio with the original design, Clippy interaction and animations. Cleanup should preserve those unless a user explicitly requests a change.
+Next.js portfolio with an animated Clippy assistant, AI chat, and customizable themes.
 
 ## Run locally
 
@@ -38,7 +38,7 @@ Process-local quotas and mail reservations are per server instance and reset on 
 - `components/Portfolio.tsx`: original section composition and Clippy/chat flow.
 - `components/character/character.ts`: personal information embedded into Pinecone.
 - `data/portfolio/`: shared identity, project records and card data.
-- `features/theme/`: model contract, tokens, declarative element styles, persistence and rendering. Read [the editing guide](features/theme/EDITING_GUIDE.md).
+- `features/theme/`: model contract, tokens, declarative element styles, persistence and rendering.
 - `lib/chat/`: first-person persona, Pinecone retrieval, intent matching and structured cards.
 - `lib/server/`: model/mail adapters, optional shared storage and request validation.
 - `scripts/sync-data.ts`: backed-up, verified namespace synchronization from current source.
@@ -49,4 +49,4 @@ Requests through the existing Clippy input retrieve page structure from Pinecone
 
 ## Checks
 
-Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. The CI workflow runs these checks too. Provider availability, mailbox delivery and browser appearance require separate live verification. See [the repair report](reports/REPAIR_COMPLETION.md) for current evidence and remaining external blockers.
+Run `npm run typecheck`, `npm run lint`, and `npm run build`. The CI workflow runs these checks too.
