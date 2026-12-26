@@ -1,0 +1,232 @@
+{
+  "files": 81,
+  "unreachable": [
+    "components/artistic-background.tsx",
+    "components/neural-background.tsx",
+    "components/seo/image-structured-data.tsx",
+    "components/seo/structured-data.tsx",
+    "components/three/OceanWorld.tsx",
+    "components/tools/VoiceInput.tsx",
+    "components/ui/ai-chat-animation.tsx",
+    "components/ui/text-hover-effect.tsx",
+    "components/ui/text-reveal.tsx",
+    "components/ui/tilt-card.tsx",
+    "components/tools/ai-chat-cards/EmailComposeCard.tsx",
+    "components/tools/ai-chat-cards/SkillMatchCard.tsx",
+    "components/tools/ai-chat-cards/SmartSuggestions.tsx",
+    "lib/verifyEmail.ts",
+    "lib/actions/sendEmail.ts",
+    "lib/hooks/use-mouse-position.ts"
+  ],
+  "packagesWithoutSourceImports": [
+    "@heroicons/react",
+    "@langchain/langgraph",
+    "@tabler/icons-react",
+    "aws-sdk",
+    "axios",
+    "class-variance-authority",
+    "googleapis",
+    "imap",
+    "jsdom",
+    "mailparser",
+    "portfolio",
+    "puppeteer",
+    "react-dom",
+    "react-pdf",
+    "smtp-server",
+    "tailwindcss-animate"
+  ],
+  "edges": {
+    "app/layout.tsx": [
+      "app/metadata.ts",
+      "components/common/footer.tsx",
+      "components/common/navbar.tsx",
+      "components/console-message.tsx"
+    ],
+    "app/metadata.ts": [],
+    "app/page.tsx": [
+      "app/experience/page.tsx",
+      "app/home/page.tsx",
+      "app/about/page.tsx",
+      "app/skills/page.tsx",
+      "app/contact/page.tsx",
+      "app/projects/page.tsx",
+      "components/tools/ai-chat-modal.tsx",
+      "components/tools/UnifiedAIInput.tsx",
+      "app/github/page.tsx",
+      "components/providers/SmoothScroll.tsx",
+      "components/tools/ai-chat/chat-utils.ts",
+      "components/ui/ClippyAssistant.tsx",
+      "components/atmosphere/SceneBackground.tsx"
+    ],
+    "app/about/page.tsx": [
+      "components/ui/flip-words.tsx",
+      "components/ui/sparkles.tsx",
+      "components/ui/Reveal.tsx"
+    ],
+    "app/contact/page.tsx": [
+      "lib/notify.ts",
+      "components/tools/emailTemplates.tsx",
+      "components/ui/TextGenerationEffect.tsx",
+      "components/contact/ChatHistory.tsx"
+    ],
+    "app/experience/page.tsx": [
+      "components/ui/timeline.tsx"
+    ],
+    "app/github/page.tsx": [
+      "components/tools/githubcontribution.tsx"
+    ],
+    "app/home/page.tsx": [
+      "components/ui/magnetic-button.tsx",
+      "components/ui/ChalkWrite.tsx"
+    ],
+    "app/projects/page.tsx": [],
+    "app/resume/page.tsx": [
+      "components/resume/pdf-viewer.tsx",
+      "components/resume/request-resume-modal.tsx"
+    ],
+    "app/skills/page.tsx": [],
+    "app/api/analyze-skills/route.ts": [
+      "lib/cors.ts"
+    ],
+    "app/api/auth/route.ts": [
+      "lib/chat/jwt.ts",
+      "lib/cors.ts"
+    ],
+    "app/api/chat/route.ts": [
+      "lib/chat/types.ts",
+      "lib/chat/workflow.ts",
+      "lib/chat/intent-detector.ts",
+      "lib/chat/jwt.ts",
+      "lib/cors.ts"
+    ],
+    "app/api/generate-email/route.ts": [
+      "lib/cors.ts"
+    ],
+    "app/api/send-email/route.ts": [
+      "lib/cors.ts"
+    ],
+    "app/api/theme/route.ts": [
+      "lib/embeddings.ts",
+      "lib/cors.ts"
+    ],
+    "app/api/verify-email/route.ts": [],
+    "components/artistic-background.tsx": [],
+    "components/console-message.tsx": [],
+    "components/neural-background.tsx": [],
+    "components/atmosphere/SceneBackground.tsx": [],
+    "components/character/character.ts": [],
+    "components/common/footer.tsx": [],
+    "components/common/navbar.tsx": [
+      "components/ui/navbar-menu.tsx",
+      "lib/utils.ts",
+      "lib/notify.ts"
+    ],
+    "components/contact/ChatHistory.tsx": [],
+    "components/providers/SmoothScroll.tsx": [],
+    "components/resume/pdf-viewer.tsx": [],
+    "components/resume/request-resume-modal.tsx": [],
+    "components/seo/image-structured-data.tsx": [],
+    "components/seo/structured-data.tsx": [],
+    "components/three/OceanWorld.tsx": [],
+    "components/tools/ai-chat-modal.tsx": [
+      "components/tools/ai-chat-cards/index.ts",
+      "components/tools/ai-chat/chat-components.tsx",
+      "components/tools/ai-chat/types.ts"
+    ],
+    "components/tools/emailTemplates.tsx": [],
+    "components/tools/githubcontribution.tsx": [],
+    "components/tools/UnifiedAIInput.tsx": [
+      "data/prompt-data.ts"
+    ],
+    "components/tools/VoiceInput.tsx": [],
+    "components/ui/ai-chat-animation.tsx": [],
+    "components/ui/ChalkWrite.tsx": [],
+    "components/ui/ClippyAssistant.tsx": [
+      "components/ui/MailSendAnimation.tsx"
+    ],
+    "components/ui/flip-words.tsx": [
+      "lib/utils.ts"
+    ],
+    "components/ui/LiquidGlass.tsx": [],
+    "components/ui/magnetic-button.tsx": [],
+    "components/ui/MailSendAnimation.tsx": [],
+    "components/ui/navbar-menu.tsx": [
+      "lib/utils.ts",
+      "components/ui/LiquidGlass.tsx"
+    ],
+    "components/ui/Reveal.tsx": [
+      "components/ui/ChalkWrite.tsx"
+    ],
+    "components/ui/sparkles.tsx": [
+      "lib/utils.ts"
+    ],
+    "components/ui/text-hover-effect.tsx": [],
+    "components/ui/text-reveal.tsx": [],
+    "components/ui/TextGenerationEffect.tsx": [],
+    "components/ui/tilt-card.tsx": [],
+    "components/ui/timeline.tsx": [],
+    "components/tools/ai-chat/chat-components.tsx": [
+      "data/prompt-data.ts",
+      "components/tools/ai-chat/types.ts",
+      "components/tools/ai-chat-cards/index.ts"
+    ],
+    "components/tools/ai-chat/chat-utils.ts": [
+      "components/tools/ai-chat/types.ts",
+      "lib/notify.ts"
+    ],
+    "components/tools/ai-chat/types.ts": [],
+    "components/tools/ai-chat-cards/ContactCard.tsx": [],
+    "components/tools/ai-chat-cards/EmailComposeCard.tsx": [
+      "lib/notify.ts"
+    ],
+    "components/tools/ai-chat-cards/ExperienceCard.tsx": [],
+    "components/tools/ai-chat-cards/FleetManagementCard.tsx": [],
+    "components/tools/ai-chat-cards/index.ts": [
+      "components/tools/ai-chat-cards/SkillsCard.tsx",
+      "components/tools/ai-chat-cards/ProjectsCard.tsx",
+      "components/tools/ai-chat-cards/ExperienceCard.tsx",
+      "components/tools/ai-chat-cards/ContactCard.tsx",
+      "components/tools/ai-chat-cards/LinkCard.tsx",
+      "components/tools/ai-chat-cards/FleetManagementCard.tsx",
+      "components/tools/ai-chat-cards/SkillsCard.tsx",
+      "components/tools/ai-chat-cards/ProjectsCard.tsx",
+      "components/tools/ai-chat-cards/ExperienceCard.tsx",
+      "components/tools/ai-chat-cards/ContactCard.tsx",
+      "components/tools/ai-chat-cards/LinkCard.tsx",
+      "components/tools/ai-chat-cards/FleetManagementCard.tsx"
+    ],
+    "components/tools/ai-chat-cards/LinkCard.tsx": [],
+    "components/tools/ai-chat-cards/ProjectsCard.tsx": [],
+    "components/tools/ai-chat-cards/SkillMatchCard.tsx": [],
+    "components/tools/ai-chat-cards/SkillsCard.tsx": [],
+    "components/tools/ai-chat-cards/SmartSuggestions.tsx": [],
+    "lib/cors.ts": [],
+    "lib/embeddings.ts": [
+      "components/character/character.ts"
+    ],
+    "lib/notify.ts": [],
+    "lib/utils.ts": [],
+    "lib/verifyEmail.ts": [],
+    "lib/actions/sendEmail.ts": [
+      "lib/verifyEmail.ts"
+    ],
+    "lib/chat/intent-detector.ts": [],
+    "lib/chat/jwt.ts": [],
+    "lib/chat/response-generator.ts": [
+      "lib/chat/types.ts"
+    ],
+    "lib/chat/types.ts": [],
+    "lib/chat/workflow.ts": [
+      "lib/embeddings.ts",
+      "lib/chat/types.ts",
+      "lib/chat/intent-detector.ts",
+      "lib/chat/response-generator.ts"
+    ],
+    "lib/hooks/use-mouse-position.ts": [],
+    "data/prompt-data.ts": [],
+    "scripts/embed-theme-structure.ts": [],
+    "scripts/init-vector-store.ts": [],
+    "scripts/test-embedding-dim.ts": []
+  }
+}

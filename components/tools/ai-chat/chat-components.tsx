@@ -1,63 +1,9 @@
-import React, { useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { RiRobot2Line } from "react-icons/ri";
-import { IoClose, IoSend } from "react-icons/io5";
 import { FiSearch } from "react-icons/fi";
-import { CgSpinner } from "react-icons/cg";
-import { FaUser } from "react-icons/fa";
-import { predefinedPrompts } from "@/data/prompt-data";
-import {
-  HeaderProps,
-  MessageDisplayProps,
-  InputAreaProps,
-  Message,
-  StructuredContent,
-} from "./types";
-import {
-  SkillsCard,
-  ProjectsCard,
-  ExperienceCard,
-  ContactCard,
-  LinkCard,
-} from "../ai-chat-cards";
-
-// Glitch animation for cyberpunk effect
-const glitchAnimation = {
-  textShadow: [
-    "0 0 0 #00ffff",
-    "2px 2px 0 #ff00ff, -2px -2px 0 #00ffff, 2px 2px 0 #ff00ff",
-    "0 0 0 #00ffff",
-  ],
-  opacity: [1, 0.8, 1],
-  x: [0, -1, 1, 0],
-};
-
-/**
- * Header component for the chat modal
- */
-export const ChatHeader: React.FC<HeaderProps> = ({ onClose }) => {
-  return (
-    <div className="flex-shrink-0 px-6 py-4 flex items-center justify-between">
-      <div className="flex items-center space-x-3">
-        {/* Minimal Header Content if needed */}
-      </div>
-      {/* 
-      <button 
-        onClick={onClose}
-        className="p-2 hover:bg-white/10 rounded-full transition-colors group"
-      >
-        <IoClose className="w-5 h-5 text-white/50 group-hover:text-white" />
-      </button>
-      */}
-    </div>
-  );
-};
-
-/**
- * Component to render all messages in the chat
- */
+import { MessageDisplayProps, Message, StructuredContent } from "./types";
 export const MessageDisplay: React.FC<MessageDisplayProps> = ({
   messages,
   isSearching,
@@ -121,7 +67,7 @@ export const MessageDisplay: React.FC<MessageDisplayProps> = ({
               <div
                 className={`mt-1.5 text-[10px] ${
                   message.type === "user"
-                    ? "text-ocean-midnight/50 text-right"
+                    ? "text-ocean-midnight text-right"
                     : "text-ocean-mist/60"
                 }`}
               >
@@ -202,165 +148,6 @@ const ThinkingIndicator: React.FC = () => {
           className="w-1.5 h-1.5 rounded-full bg-ocean-aqua animate-bounce"
           style={{ animationDelay: "300ms" }}
         />
-      </div>
-    </div>
-  );
-};
-
-/**
- * Modern Clean Input Area Component
- * Designed to match AISlideInput aesthetic (centered glass pill)
- */
-export const InputArea: React.FC<InputAreaProps> = ({
-  input,
-  setInput,
-  isLoading,
-  isThemeMode,
-  themeChangeHistory,
-  handleSubmit,
-  handleKeyDown,
-  resetThemeChanges,
-  inputRef,
-  isThemeRequest,
-}) => {
-  const [activePromptCategory, setActivePromptCategory] = useState<"all" | "theme" | "info" | "contact">("all");
-  const [isPromptPanelExpanded, setIsPromptPanelExpanded] = useState(false);
-
-  // Auto-focus input
-  React.useEffect(() => {
-    // Small delay to ensure render
-    setTimeout(() => inputRef.current?.focus(), 100);
-  }, []);
-
-  return (
-    <div className="flex-shrink-0 p-6 flex justify-center items-end" style={{ paddingBottom: '24px' }}>
-      <div className="w-full max-w-3xl relative flex items-center justify-center gap-4">
-        {/* Floating Suggestions Panel (Absolute positioned above) */}
-        <AnimatePresence>
-          {isPromptPanelExpanded && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              className="absolute bottom-full mb-20 left-4 w-80 bg-[#0f1115]/90 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl z-20"
-            >
-              <div className="p-4">
-                <div className="flex justify-between items-center mb-3">
-                  <span className="text-xs font-medium text-white/50 uppercase tracking-wider">Suggestions</span>
-                  <button onClick={() => setIsPromptPanelExpanded(false)} className="text-white/40 hover:text-white">
-                    <IoClose size={16} />
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-2 text-xs">
-                  {predefinedPrompts.slice(0, 8).map((p, i) => (
-                    <button
-                      key={i}
-                      onClick={() => {
-                        setInput(`${p.prefix} ${p.prompt}`);
-                        setIsPromptPanelExpanded(false);
-                        inputRef.current?.focus();
-                      }}
-                      className="px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/5 rounded-lg text-white/80 transition-colors text-left"
-                    >
-                      {p.prompt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Separate Action Buttons Group (Left) */}
-        <div className="flex items-center gap-3">
-          {/* Suggestions Toggle Button */}
-          <button
-            type="button"
-            onClick={() => setIsPromptPanelExpanded(!isPromptPanelExpanded)}
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border shadow-lg backdrop-blur-sm ${isPromptPanelExpanded
-              ? "bg-white/20 text-white border-white/20"
-              : "bg-white/5 text-white/40 border-white/10 hover:bg-white/10 hover:text-white"
-              }`}
-            title="Suggestions"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="9" y1="3" x2="9" y2="21"></line>
-            </svg>
-          </button>
-
-          {/* Theme Toggle Button */}
-          <button
-            type="button"
-            onClick={() => {
-              const isTheme = isThemeRequest(input);
-              setInput(isTheme ? input.replace(/^(theme:|search:)\s*/i, "").trim() : `Theme: ${input.replace(/^(theme:|search:)\s*/i, "").trim()}`);
-              inputRef.current?.focus();
-            }}
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 border shadow-lg backdrop-blur-sm ${isThemeRequest(input)
-              ? "bg-indigo-500/20 text-indigo-400 border-indigo-500/30"
-              : "bg-white/5 text-white/40 border-white/10 hover:bg-white/10 hover:text-white"
-              }`}
-            title="Toggle Theme Mode"
-          >
-            <span className="text-xl">🎨</span>
-          </button>
-        </div>
-
-        {/* The Glass Pill Input Container - Matches AISlideInput structure */}
-        <form
-          onSubmit={handleSubmit}
-          className="relative flex items-center flex-1"
-        >
-          <div
-            className="w-full flex items-center rounded-[28px] overflow-hidden transition-all duration-300"
-            style={{
-              background: "rgba(255, 255, 255, 0.05)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
-              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.05) inset",
-              height: "56px"
-            }}
-          >
-            {/* Main Input */}
-            <div className="flex-1 flex items-center h-full px-2">
-              <input
-                ref={inputRef}
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={isThemeRequest(input) ? "Describe UI changes..." : "Ask me anything..."}
-                disabled={isLoading}
-                className="w-full bg-transparent text-white text-lg placeholder-white/40 focus:outline-none h-full px-4"
-                style={{ caretColor: "rgba(99, 102, 241, 0.8)" }}
-              />
-            </div>
-
-            {/* Send Button */}
-            <button
-              type="button" // Prevent form submission on click to use handleSubmit logic
-              onClick={(e) => handleSubmit(e as unknown as React.FormEvent)}
-              disabled={!input.trim() || isLoading}
-              className={`flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200 flex-shrink-0 mr-1 ${input.trim() && !isLoading
-                ? "bg-white/10 text-white hover:bg-white/20"
-                : "text-white/20 cursor-not-allowed"
-                }`}
-            >
-              {isLoading ? (
-                <CgSpinner className="w-5 h-5 animate-spin" />
-              ) : (
-                <IoSend className="w-5 h-5" />
-              )}
-            </button>
-          </div>
-        </form>
-
-        {/* Info Text */}
-        <div className="absolute top-full left-0 right-0 mt-3 text-center pointer-events-none">
-          <p className="text-white/20 text-xs">Press Enter to send • Esc to close</p>
-        </div>
       </div>
     </div>
   );

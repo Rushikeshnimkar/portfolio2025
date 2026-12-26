@@ -1,0 +1,151 @@
+{
+  "skillCases": [
+    {
+      "input": "React Docker AWS",
+      "extracted": [
+        "React",
+        "AWS",
+        "Docker"
+      ],
+      "matched": [
+        "React",
+        "AWS",
+        "Docker"
+      ]
+    },
+    {
+      "input": "react docker aws",
+      "extracted": [
+        "react",
+        "aws",
+        "docker"
+      ],
+      "matched": []
+    },
+    {
+      "input": "React react",
+      "extracted": [
+        "React",
+        "react"
+      ],
+      "matched": [
+        "React"
+      ]
+    },
+    {
+      "input": "Next.js RESTful CI/CD",
+      "extracted": [
+        "Next",
+        "JavaScript",
+        "RESTful",
+        "CI/CD"
+      ],
+      "matched": [
+        "JavaScript",
+        "CI/CD"
+      ]
+    },
+    {
+      "input": "Angular Rust Swift",
+      "extracted": [],
+      "matched": []
+    }
+  ],
+  "intentCases": [
+    {
+      "input": "Tell me about your work experience",
+      "intent": "projects"
+    },
+    {
+      "input": "Can you help me?",
+      "intent": null
+    },
+    {
+      "input": "Are you available?",
+      "intent": null
+    },
+    {
+      "input": "What is your education?",
+      "intent": "education"
+    },
+    {
+      "input": "What awards have you won?",
+      "intent": "awards"
+    },
+    {
+      "input": "Where are you based?",
+      "intent": "location_contact"
+    }
+  ],
+  "cards": [
+    {
+      "intent": "education",
+      "response": {
+        "type": "education",
+        "data": [
+          {
+            "title": "BE Computer Engineering",
+            "institution": "AISSMS COE, Pune",
+            "period": "2020 - 2024",
+            "description": "Bachelor's degree in Computer Engineering"
+          },
+          {
+            "title": "12th Grade",
+            "institution": "DR. M.K. UMATHE COLLEGE, Nagpur",
+            "period": "2019 - 2020",
+            "description": "Higher secondary education"
+          },
+          {
+            "title": "10th Grade",
+            "institution": "SCHOOL OF SCHOLARS, Nagpur",
+            "period": "2017 - 2018",
+            "description": "Secondary education"
+          }
+        ]
+      }
+    },
+    {
+      "intent": "awards",
+      "response": {
+        "type": "awards",
+        "data": [
+          {
+            "title": "Solana Radar Hackathon 2024",
+            "description": "Achieved 4th place out of 200+ global teams, demonstrating expertise in blockchain technology and innovative problem-solving."
+          },
+          {
+            "title": "Sui Overflow 2024",
+            "description": "Awarded the Community Favorite Award for Mystic Tarot, an innovative Web3 tarot reading platform on the Sui Network."
+          }
+        ]
+      }
+    },
+    {
+      "intent": "experience",
+      "response": {
+        "type": "experience",
+        "data": []
+      }
+    },
+    {
+      "intent": "phone_contact",
+      "response": {
+        "type": "contact",
+        "data": {
+          "phone": "+919322675715",
+          "type": "Phone"
+        }
+      }
+    },
+    {
+      "intent": "location_contact",
+      "response": {
+        "type": "contact",
+        "data": {
+          "location": "Nagpur",
+          "type": "Location"
+        }
+      }
+    }
+  ]
+}

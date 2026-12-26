@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "bytes": 90837,
+  "checks": [
+    "semantic palette",
+    "native dialogs",
+    "theme recovery controls",
+    "accent button text"
+  ],
+  "warnings": []
+}

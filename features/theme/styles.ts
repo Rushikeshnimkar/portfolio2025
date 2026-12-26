@@ -1,0 +1,7 @@
+import {z} from "zod";
+export const styleProperties=["color","backgroundColor","backgroundImage","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textAlign","textTransform","textShadow","borderColor","borderWidth","borderStyle","borderRadius","boxShadow","opacity","display","flexDirection","flexWrap","alignItems","justifyContent","gap","gridTemplateColumns","padding","paddingTop","paddingBottom","paddingLeft","paddingRight","margin","marginTop","marginBottom","marginLeft","marginRight","width","maxWidth","minWidth","height","maxHeight","minHeight","objectFit","overflow"] as const;
+const value=z.string().min(1).max(240).regex(/^[a-zA-Z0-9\s#.,%()_+\/*-]+$/).refine(value=>!/url\s*\(|expression\s*\(|\/\*/i.test(value),"External CSS resources are not supported");
+/** Styles target existing UI. Executable output, HTML and external resources are excluded. */
+export const styleRuleSchema=z.object({selector:z.string().min(1).max(180).regex(/^[a-zA-Z0-9#._\s>+~:-]+$/),properties:z.record(z.enum(styleProperties),value).refine(value=>Object.keys(value).length>0,"Supply at least one style property")}).strict();
+export type StyleRule=z.infer<typeof styleRuleSchema>;
+export function compileStyleRules(rules:StyleRule[]):string{return rules.map(rule=>`${rule.selector}{${Object.entries(rule.properties).map(([key,value])=>`${key.replace(/[A-Z]/g,letter=>"-"+letter.toLowerCase())}:${value}!important`).join(";")}}`).join("\n");}

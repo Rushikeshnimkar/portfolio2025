@@ -2,7 +2,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
+
 import { cn } from "@/lib/utils";
 import { LiquidGlass } from "./LiquidGlass";
 
@@ -53,8 +53,8 @@ export const MenuItem = ({
   childSections?: string[];
 }) => {
   return (
-    <div onMouseEnter={() => setActive(item)} className="relative">
-      <motion.div
+    <div onKeyDown={e=>{if(e.key==="Escape")setActive("");}} onMouseEnter={() => setActive(item)} className="relative">
+      <motion.button type="button" aria-expanded={active===item} onClick={()=>setActive(active===item?"":item)}
         initial={{ scale: 1 }}
         whileHover={{
           scale: 1.05,
@@ -65,7 +65,7 @@ export const MenuItem = ({
           transition: { duration: 0.1 },
         }}
         animate={{
-          color: isCurrentSection ? "#d4a656" : "#e8edf4",
+          color: isCurrentSection ? "var(--ocean-aqua)" : "var(--ocean-ice)",
           fontWeight: isCurrentSection ? 700 : 400,
         }}
         transition={appleSpring}
@@ -91,7 +91,7 @@ export const MenuItem = ({
         >
           {item}
         </motion.span>
-      </motion.div>
+      </motion.button>
 
 
       {active === item && (
@@ -175,7 +175,7 @@ export const Menu = ({
           transition: appleBounceSpring,
         }}
         className="relative z-50 flex justify-evenly space-x-4 px-8 py-3 rounded-full
-                 transition-all duration-500 ease-[cubic-bezier(0.175,0.885,0.32,2.2)]"
+                 transition-all duration-500 ease-out"
       >
         {/* Enhanced background glow - no delay */}
         <motion.div
@@ -238,185 +238,6 @@ export const HoveredLink = ({
             />
           )}
         </motion.span>
-      </Link>
-    </motion.div>
-  );
-};
-
-export const MobileLink = ({
-  href,
-  children,
-  className,
-}: {
-  href: string;
-  children: React.ReactNode;
-  className?: string;
-}) => (
-  <motion.div
-    whileHover={{
-      scale: 1.02,
-      x: 4,
-      transition: appleBounceSpring,
-    }}
-    whileTap={{
-      scale: 0.98,
-      transition: { duration: 0.1 },
-    }}
-  >
-    <Link
-      href={href}
-      className={cn(
-        "text-sm transition-all duration-300 p-2 rounded-lg relative block",
-        className
-      )}
-    >
-      {/* Subtle background animation on hover - only for non-active items */}
-      {!className?.includes("text-ocean-aqua") && (
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-r from-ocean-aqua/10 to-ocean-cyan/10 rounded-lg"
-          initial={{ opacity: 0, scale: 0.8 }}
-          whileHover={{
-            opacity: 1,
-            scale: 1,
-            transition: appleSpring,
-          }}
-        />
-      )}
-      <span className="relative z-10">{children}</span>
-    </Link>
-  </motion.div>
-);
-
-export const MobileMenuItem = ({
-  title,
-  children,
-  isActive,
-  onClick,
-}: {
-  title: string;
-  children?: React.ReactNode;
-  isActive: boolean;
-  onClick: () => void;
-}) => (
-  <motion.div className="relative">
-    <motion.button
-      onClick={onClick}
-      whileHover={{
-        scale: 1.02,
-        transition: appleBounceSpring,
-      }}
-      whileTap={{
-        scale: 0.98,
-        transition: { duration: 0.1 },
-      }}
-      className={cn(
-        "w-full text-left p-2 rounded-lg text-sm font-medium transition-all duration-300 relative",
-        isActive
-          ? "text-ocean-aqua bg-ocean-aqua/10"
-          : "text-ocean-ice/85 hover:bg-ocean-surface/50"
-      )}
-    >
-      {/* Enhanced background for active state */}
-      {isActive && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={appleWobbleSpring}
-          className="absolute inset-0 bg-gradient-to-r from-ocean-aqua/20 to-ocean-cyan/20 rounded-lg"
-        />
-      )}
-      <span className="relative z-10">{title}</span>
-    </motion.button>
-
-    {/* Enhanced dropdown animation */}
-    <motion.div
-      initial={false}
-      animate={{
-        height: isActive ? "auto" : 0,
-        opacity: isActive ? 1 : 0,
-      }}
-      transition={appleWobbleSpring}
-      className="overflow-hidden"
-    >
-      {children}
-    </motion.div>
-  </motion.div>
-);
-
-export const ProductItem = ({
-  title,
-  description,
-  href,
-  src,
-}: {
-  title: string;
-  description: string;
-  href: string;
-  src: string;
-}) => {
-  return (
-    <motion.div
-      whileHover={{
-        scale: 1.02,
-        y: -2,
-        transition: appleBounceSpring,
-      }}
-      whileTap={{
-        scale: 0.98,
-        transition: { duration: 0.1 },
-      }}
-    >
-      <Link href={href} className="flex space-x-3 group relative">
-        {/* Enhanced image with multiple animation layers */}
-        <motion.div
-          className="relative"
-          whileHover={{
-            rotateY: 5,
-            rotateX: 2,
-            transition: appleSpring,
-          }}
-          style={{ transformPerspective: 1000 }}
-        >
-          <Image
-            src={src}
-            width={140}
-            height={70}
-            alt={title}
-            className="flex-shrink-0 rounded-lg shadow-2xl"
-          />
-
-          {/* Subtle overlay on hover */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileHover={{
-              opacity: 1,
-              transition: appleSpring,
-            }}
-            className="absolute inset-0 bg-gradient-to-br from-ocean-aqua/20 to-ocean-cyan/20 rounded-lg"
-          />
-        </motion.div>
-
-        <div className="relative">
-          <motion.h4
-            className="text-lg font-semibold mb-1 text-white transition-colors duration-300"
-            whileHover={{
-              color: "#60a5fa",
-              x: 2,
-              transition: appleBounceSpring,
-            }}
-          >
-            {title}
-          </motion.h4>
-          <motion.p
-            className="text-neutral-400 text-sm max-w-[10rem]"
-            whileHover={{
-              color: "#d1d5db",
-              transition: appleSpring,
-            }}
-          >
-            {description}
-          </motion.p>
-        </div>
       </Link>
     </motion.div>
   );

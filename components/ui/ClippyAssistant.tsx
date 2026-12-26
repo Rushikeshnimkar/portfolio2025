@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { MailSendAnimation } from "./MailSendAnimation";
 
 interface ClippyAssistantProps {
@@ -95,22 +95,76 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
     const onClickRef = useRef(onClick);
     const prevChatOpenRef = useRef(isChatOpen);
     const prevInputVisibleRef = useRef(isInputVisible);
+    const isChatOpenRef = useRef(isChatOpen);
+    const isInputVisibleRef = useRef(isInputVisible);
     const animationTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
     const playingRef = useRef(false);
     const lastErrorRef = useRef("");
+    const balloonFrameRef = useRef<number | null>(null);
 
     useEffect(() => {
         onClickRef.current = onClick;
     }, [onClick]);
+
+    useEffect(() => {
+        isChatOpenRef.current = isChatOpen;
+        isInputVisibleRef.current = isInputVisible;
+    }, [isChatOpen, isInputVisible]);
 
     const clearAnimTimers = () => {
         animationTimersRef.current.forEach(clearTimeout);
         animationTimersRef.current = [];
     };
 
+    const updateClippyVisibility = useCallback(() => {
+        const agent = agentRef.current;
+        if (!agent) return;
+        const el = agent._el as HTMLElement | undefined;
+        const balloon = agent._balloon;
+        const balloonEl = balloon?._balloon as HTMLElement | undefined;
+        if (!el) return;
+
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+        const shouldHide = isMobile && (isInputVisible || isChatOpen);
+
+        if (shouldHide) {
+            el.style.opacity = "0";
+            el.style.pointerEvents = "none";
+            el.style.visibility = "hidden";
+            el.style.transform = "scale(0.75)";
+            el.style.transition = "opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease";
+            if (balloonEl) {
+                balloonEl.style.display = "none";
+            }
+            try {
+                agent.stop();
+            } catch {
+                // ignore
+            }
+            playingRef.current = false;
+        } else {
+            el.style.opacity = "1";
+            el.style.pointerEvents = "auto";
+            el.style.visibility = "visible";
+            el.style.transform = "scale(1)";
+            el.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+        }
+    }, [isInputVisible, isChatOpen]);
+
+    useEffect(() => {
+        updateClippyVisibility();
+    }, [updateClippyVisibility]);
+
     const positionBalloon = () => {
         const agent = agentRef.current;
         if (!agent) return;
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+        if (isMobile && (isInputVisibleRef.current || isChatOpenRef.current)) {
+            const balloonEl = agent._balloon?._balloon as HTMLElement | undefined;
+            if (balloonEl) balloonEl.style.display = "none";
+            return;
+        }
+
         const balloon = agent._balloon;
         const balloonEl = balloon?._balloon as HTMLElement | undefined;
         const agentEl = agent._el as HTMLElement | undefined;
@@ -118,7 +172,6 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
 
         const clippyRect = agentEl.getBoundingClientRect();
         if (clippyRect.width === 0 && clippyRect.height === 0) {
-            requestAnimationFrame(positionBalloon);
             return;
         }
 
@@ -165,6 +218,14 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
         balloonEl.style.left = `${Math.round(left)}px`;
         balloonEl.style.bottom = "auto";
         balloonEl.style.right = "auto";
+    };
+
+    const scheduleBalloonPosition = () => {
+        if (balloonFrameRef.current !== null) return;
+        balloonFrameRef.current = requestAnimationFrame(() => {
+            balloonFrameRef.current = null;
+            positionBalloon();
+        });
     };
 
     const styleBalloon = () => {
@@ -225,6 +286,8 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
     };
 
     const speakNow = (text: string) => {
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+        if (isMobile && (isInputVisibleRef.current || isChatOpenRef.current)) return;
         const agent = agentRef.current;
         if (!agent || !text) return;
         const balloon = agent._balloon;
@@ -234,7 +297,7 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
         if (balloon?.speak) {
             balloon.speak(() => {}, text, false);
             positionBalloon();
-            requestAnimationFrame(positionBalloon);
+            scheduleBalloonPosition();
             return;
         }
 
@@ -280,6 +343,8 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
     };
 
     const cue = (anim: string, text?: string) => {
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+        if (isMobile && (isInputVisibleRef.current || isChatOpenRef.current)) return;
         const agent = agentRef.current;
         if (!agent) return;
         agent.stop();
@@ -293,6 +358,8 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
         if (intervalRef.current) clearInterval(intervalRef.current);
         intervalRef.current = setInterval(() => {
             if (agentRef.current && !playingRef.current) {
+                const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+                if (isMobile && (isInputVisibleRef.current || isChatOpenRef.current)) return;
                 playWhenFree(randomPick(IDLE_ANIMATIONS));
             }
         }, 8000);
@@ -327,6 +394,7 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
 
     useEffect(() => {
         let disposed = false;
+        let handleResize: (() => void) | null = null;
 
         async function init() {
             try {
@@ -364,11 +432,20 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
                         downPos = { x: e.clientX, y: e.clientY };
                     });
 
+                    el.addEventListener("touchstart", (e: TouchEvent) => {
+                        if (e.touches && e.touches[0]) {
+                            downPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                        }
+                    }, { passive: true });
+
                     el.addEventListener("click", (e: MouseEvent) => {
                         e.stopPropagation();
                         const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
                         if (dist > 6) return; // Ignore drag operations
-                        cue(randomPick(CLICK_ANIMATIONS));
+                        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+                        if (!isMobile) {
+                            cue(randomPick(CLICK_ANIMATIONS));
+                        }
                         onClickRef.current();
                     });
                 }
@@ -400,12 +477,21 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
 
                 agent.show(true);
                 styleBalloon();
+                updateClippyVisibility();
 
-                window.addEventListener("resize", positionBalloon);
-                window.addEventListener("scroll", positionBalloon, { passive: true });
+                handleResize = () => {
+                    positionBalloon();
+                    updateClippyVisibility();
+                };
+
+                window.addEventListener("resize", handleResize);
+                window.addEventListener("scroll", scheduleBalloonPosition, { passive: true });
 
                 startIdleLoop();
-                cue("Wave", "Hey! I'm Clippy! Click me to chat with Rushikesh's AI assistant!");
+                const isMobileInit = typeof window !== "undefined" && window.innerWidth < 768;
+                if (!isMobileInit || (!isChatOpenRef.current && !isInputVisibleRef.current)) {
+                    cue("Wave", "Hey! I'm Clippy! Click me to chat with Rushikesh's AI assistant!");
+                }
             } catch (err) {
                 console.error("Failed to load Clippy:", err);
             }
@@ -415,8 +501,13 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
 
         return () => {
             disposed = true;
-            window.removeEventListener("resize", positionBalloon);
-            window.removeEventListener("scroll", positionBalloon);
+            if (handleResize) {
+                window.removeEventListener("resize", handleResize);
+            }
+            window.removeEventListener("scroll", scheduleBalloonPosition);
+            if (balloonFrameRef.current !== null) cancelAnimationFrame(balloonFrameRef.current);
+            balloonFrameRef.current = null;
+            cancelBalloonHide();
             if (intervalRef.current) {
                 clearInterval(intervalRef.current);
             }
@@ -431,6 +522,8 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
 
     useEffect(() => {
         if (!agentRef.current) return;
+        const isMobile = window.innerWidth < 768;
+        if (isMobile && (isChatOpen || isInputVisible)) return;
 
         if (isLoading) {
             cue("Writing", "Let me think about that...");
@@ -445,22 +538,35 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
             return () => clearInterval(loadingInterval);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoading]);
+    }, [isLoading, isChatOpen, isInputVisible]);
 
     useEffect(() => {
         if (!agentRef.current) return;
 
+        const isMobile = window.innerWidth < 768;
         const wasChatOpen = prevChatOpenRef.current;
         const wasInputVisible = prevInputVisibleRef.current;
 
-        if (isChatOpen && !wasChatOpen) {
-            cue("Searching", randomPick(OPEN_CHAT_PHRASES));
-        } else if (!isChatOpen && wasChatOpen) {
-            cue("Wave", randomPick(CLOSE_CHAT_PHRASES));
-        } else if (isInputVisible && !wasInputVisible && !isChatOpen) {
-            cue("GetAttention", randomPick(IDLE_CLICK_PHRASES));
-        } else if (!isInputVisible && wasInputVisible && !isChatOpen) {
-            cue("Wave");
+        if (isMobile && (isChatOpen || isInputVisible)) {
+            clearAnimTimers();
+            try {
+                agentRef.current.stop();
+            } catch {
+                // ignore
+            }
+            playingRef.current = false;
+            const balloonEl = agentRef.current._balloon?._balloon as HTMLElement | undefined;
+            if (balloonEl) balloonEl.style.display = "none";
+        } else {
+            if (isChatOpen && !wasChatOpen) {
+                cue("Searching", randomPick(OPEN_CHAT_PHRASES));
+            } else if (!isChatOpen && wasChatOpen) {
+                cue("Wave", randomPick(CLOSE_CHAT_PHRASES));
+            } else if (isInputVisible && !wasInputVisible && !isChatOpen) {
+                cue("GetAttention", randomPick(IDLE_CLICK_PHRASES));
+            } else if (!isInputVisible && wasInputVisible && !isChatOpen) {
+                cue("Wave");
+            }
         }
 
         prevChatOpenRef.current = isChatOpen;
@@ -470,12 +576,14 @@ export const ClippyAssistant: React.FC<ClippyAssistantProps> = ({
 
     useEffect(() => {
         if (!agentRef.current) return;
+        const isMobile = window.innerWidth < 768;
+        if (isMobile && (isChatOpen || isInputVisible)) return;
         const plain = error ? stripHtml(error) : "";
         if (!plain || plain === lastErrorRef.current) return;
         lastErrorRef.current = plain;
         cue("GetAttention", plain.slice(0, 220));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [error]);
+    }, [error, isChatOpen, isInputVisible]);
 
     return (
         <MailSendAnimation

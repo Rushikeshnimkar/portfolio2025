@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { BsCardChecklist } from "react-icons/bs";
-import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
+import { FaExternalLinkAlt } from "react-icons/fa";
 
 export interface Project {
   title: string;

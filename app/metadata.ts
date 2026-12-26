@@ -1,4 +1,5 @@
 export const defaultMetadata = {
+  metadataBase: new URL("https://www.rushikeshnimkar.com"),
   title: "Rushikesh Nimkar | Full Stack Developer",
   description:
     "Full Stack Developer specializing in Next.js, TypeScript, and Blockchain development. View my projects and get in touch for collaboration opportunities.",

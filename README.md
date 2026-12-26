@@ -1,200 +1,52 @@
-# Rushikesh Nimkar's Portfolio
+# Rushikesh's portfolio
 
-A modern portfolio website built with Next.js 15, featuring AI chat integration and interactive animations.
+Next.js portfolio with the original design, Clippy interaction and animations. Cleanup should preserve those unless a user explicitly requests a change.
 
-## ✨ Features
+## Run locally
 
-- **AI-Powered Email Generation**: Create professional emails with AI assistance
-- **Interactive Chat**: Talk directly with an AI version of me using advanced LLMs
-- **Vector Embeddings**: Semantic search capabilities for more accurate AI responses
-- **Dynamic Animations**: Engaging UI with smooth animations
-- **Responsive Design**: Seamless experience across all devices
-- **Dark Mode**: Eye-friendly interface for all lighting conditions
-- **Project Showcase**: Interactive displays of my work and contributions
-- **AI-Powered Dynamic Theming**: Transform the entire interface with natural language requests, allowing real-time visual customization
+Use Node 22.13+ or 24+, then `npm ci` and `npm run dev`.
 
----
+Development and production builds automatically run `npm run sync-data` first. Without Pinecone/Google credentials, synchronization skips cleanly. With credentials, it compares current source content to stored revisions and only publishes changes. It backs up the existing namespace to ignored `.data-backups/`, uploads and verifies replacement vectors, then removes obsolete records from that namespace. It never deletes an index or unrelated namespace. Repeating an unchanged sync does not add duplicate records.
 
-## 🛠 Tech Stack
+Manual commands: `npm run init-vector-store` synchronizes personal information; `npm run embed-theme` synchronizes page structure; `npm run sync-data` synchronizes both.
 
-| Layer               | Technologies                                        |
-| ------------------- | --------------------------------------------------- |
-| **Frontend**        | Next.js 15, TypeScript, Tailwind CSS, Framer Motion |
-| **Backend**         | Node.js, Next.js API Routes                         |
-| **AI Integration**  | OpenRouter API                                      |
-| **Embeddings**      | Google Gemini                                       |
-| **Vector Database** | Pinecone                                            |
-| **Search**          | Tavily API                                          |
-| **Email**           | Nodemailer, Abstract API                            |
-| **Deployment**      | Vercel + Edge Functions                             |
+## Environment
 
----
+Keep credentials in private `.env` files.
 
-## Model Status
+| Variable | Purpose |
+| --- | --- |
+| `OPENROUTER_API_KEY` | Chat, email drafting and theme generation |
+| `OPENROUTER_MODEL`, `THEME_MODEL` | Optional explicit model overrides; default is `particle-ai/particle-1:free` |
+| `JWT_SECRET`, `JWT_EXPIRY` | Chat tokens; default expiry is one minute |
+| `PINECONE_API_KEY`, `GOOGLE_API_KEY` | Embedding, retrieval and synchronization |
+| `PINECONE_INDEX_NAME` | Personal-data index, currently `rushikesh-portfolio` |
+| `PROFILE_NAMESPACE` | Personal-data namespace; default `character-info` |
+| `THEME_INDEX_NAME`, `THEME_NAMESPACE` | Page-structure index/namespace; defaults `theme` and the default namespace |
+| `EMAIL_USER`, `EMAIL_APP_PASSWORD` | Gmail SMTP sender credentials |
+| `ABSTRACT_API_KEY` | Optional address verification |
+| `TAVILY_API_KEY` | Optional web search |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional shared quotas/idempotency; process-local storage works without Redis |
+| `ALLOWED_ORIGINS` | Additional exact origins; the canonical domain and local development origins remain allowed |
 
-<p align="left">
-  <a href="https://api-status-u94c.onrender.com/status.svg?model=x-ai/grok-4-fast:free&uptime=true">
-    <img src="https://api-status-u94c.onrender.com/status.svg?model=x-ai/grok-4-fast:free&uptime=true" alt="x-ai/grok-4-fast:free Status (Uptime)" />
-  </a>
-  &nbsp;
-  <a href="https://api-status-u94c.onrender.com/status.svg?model=tngtech/deepseek-r1t-chimera:free&uptime=true">
-    <img src="https://api-status-u94c.onrender.com/status.svg?model=tngtech/deepseek-r1t-chimera:free&uptime=true" alt="deepseek-r1t-chimera Status (Uptime)" />
-  </a>
-</p>
+Process-local quotas and mail reservations are per server instance and reset on restart. Redis provides shared persistence when configured; it is not a new deployment prerequisite. Existing mail payloads remain accepted; supplying `Idempotency-Key` enables explicit retry deduplication.
 
-This badge shows the **real-time operational status** of selected AI models from OpenRouter.
+## Source layout
 
-Each badge displays:
+- `app/`: routes, metadata and API boundaries.
+- `components/sections/`: original page markup extracted into reusable sections.
+- `components/Portfolio.tsx`: original section composition and Clippy/chat flow.
+- `components/character/character.ts`: personal information embedded into Pinecone.
+- `data/portfolio/`: shared identity, project records and card data.
+- `features/theme/`: model contract, tokens, declarative element styles, persistence and rendering. Read [the editing guide](features/theme/EDITING_GUIDE.md).
+- `lib/chat/`: first-person persona, Pinecone retrieval, intent matching and structured cards.
+- `lib/server/`: model/mail adapters, optional shared storage and request validation.
+- `scripts/sync-data.ts`: backed-up, verified namespace synchronization from current source.
 
-- **Model name**: The model's identifier
-- **Status**:
-  - `operational` – model is healthy (uptime ≥ 90%)
-  - `Degraded` – degraded performance (uptime ≥ 50%)
-  - `offline` – not available (uptime < 50%)
-- **Uptime**: The average uptime over the past 30 minutes
+## Theme behavior
 
-Clicking the badge opens the live SVG endpoint.
+Requests through the existing Clippy input retrieve page structure from Pinecone and include current rendered selectors. The model can generate original palettes, typography, section order and styles for individual existing elements. Named presets are optional legacy shortcuts, not a list limiting generation. Validated CSS properties are applied to matching elements; unsupported selectors/values and unchanged patches are reported instead of claiming success. Model-produced scripts or HTML are not executed. The default site stays original until the visitor explicitly requests a change.
 
-> ⚠️ **Note**:  
-> A `Degraded` does **not** mean the model is completely unusable.  
-> It simply indicates that **some requests may fail intermittently** due to degraded uptime or performance.
+## Checks
 
-This badge shows the real-time operational status of the Kimi model.
-
----
-
-## 🚀 Getting Started
-
-> **⚠️ IMPORTANT:** Before starting, make sure to set up all required environment variables in a `.env` file as described in the Environment Variables section below. The application will not work properly without these configurations.
-
-1. Clone and install:
-
-```bash
-git clone https://github.com/Rushikeshnimkar/portfolio2025.git
-cd portfolio
-npm install
-```
-
-2. Update your personal information:
-
-```bash
-# Edit the components/character/character.ts file with your own details
-# This is crucial for the AI to represent you correctly
-```
-
-3. Run development server:
-
-```bash
-npm run dev
-```
-
-> **Note:** The first run will take longer than usual as the system creates and saves your embeddings to the vector database. Take this time to relax and enjoy a coffee! ☕
-
-4. Open [http://localhost:3000](http://localhost:3000)
-
-> **⚠️ IMPORTANT NOTE:** Make sure to uncomment the following line in `api/chat/route.ts` & `api/theme/route.ts` when working in development:
->
-> ```javascript
-> // "http://localhost:3000",
-> ```
-
-## 📧 Email Generation Feature
-
-The portfolio includes an AI-powered email generation system that:
-
-- Creates professional emails based on simple prompts
-- Validates sender email addresses
-- Supports both AI-generated and manual email composition
-- Features elegant text generation animations
-
-## 💬 AI Chat Integration
-
-Chat with an AI version of me that:
-
-- Answers questions about my skills, experience, and projects
-- Accesses real-time information when needed via Tavily search
-- Maintains conversation context across messages
-- Provides accurate information about my background and expertise
-- Uses vector embeddings for more accurate and relevant responses
-
-## 🎨 AI Theme Customization
-
-The portfolio includes an AI-powered theme customization system that:
-
-- Transforms the UI with natural language commands
-- Understands specific page elements through vector embeddings
-- Applies changes in real-time with visual feedback
-- Generates custom JavaScript on-the-fly for unique visual effects
-- Maintains responsive design across all device sizes
-- Supports both page-specific and site-wide modifications
-
-## 🔍 Vector Database Integration
-
-The portfolio uses Pinecone vector database to store and retrieve embeddings:
-
-- Semantic search capabilities for more accurate AI responses
-- Google Gemini embeddings for high-quality vector representations
-- Efficient retrieval of relevant information based on user queries
-- One-time initialization with profile data for persistent storage
-
-## 🔒 Security Features
-
-- CORS protection for API routes
-- Email validation to prevent spam
-- Rate limiting on sensitive endpoints
-
-## Environment Variables
-
-Create a `.env` file in the root directory and add your environment variables:
-
-```env
-# Development environment (all the apis are free)
-EMAIL_USER="your emailid"
-EMAIL_APP_PASSWORD="your App Password" # get it from your Google Account settings
-ABSTRACT_API_KEY="your abstract api key" # https://app.abstractapi.com/
-OPENROUTER_API_KEY="your openrouter api key" # https://openrouter.ai/
-TAVILY_API_KEY="your Tavily api key" # https://tavily.com/
-
-# Vector Database (Pinecone)
-PINECONE_API_KEY="your Pinecone API key" # https://app.pinecone.io/
-PINECONE_INDEX_NAME="your index name" # e.g., portfolio-embeddings
-
-# Google Gemini (for embeddings)
-GOOGLE_API_KEY="your Google API key" # https://ai.google.dev/
-
-#jwt auth
-JWT_EXPIRY="1m"
-JWT_SECRET="your jwt token" # use this command for linux = "openssl rand -hex 64" or node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"  (works on windows/linux/mac)
-```
-
-## Vector Store Configuration
-
-The vector store is configured in `lib/embeddings.ts` with the following settings:
-
-- Dimension: 768 (Google Gemini embeddings)
-- Metric: Cosine similarity
-- Pod type: Starter (free tier)
-
-You can modify these settings in the `initializeVectorStore` function if needed.
-
-## 📸 Preview
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/3fd52f61-e898-4d80-8df0-2730691c1926" alt="Preview 1" width="45%" />
-  &nbsp;
-  <img src="https://github.com/user-attachments/assets/2dadd649-c3d2-4e54-b554-7c2d2049c9d8" alt="Preview 2" width="45%" />
-</p>
-
----
-
-## 📄 License
-
-This project is open source under the [MIT License](https://opensource.org/licenses/MIT).
-
----
-
-## 🙋‍♂️ Author
-
-**Rushikesh Nimkar**  
-🔗 [www.rushikeshnimkar.com](https://www.rushikeshnimkar.com)  
-📧 rushikeshnimkar396@gmail.com
+Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. The CI workflow runs these checks too. Provider availability, mailbox delivery and browser appearance require separate live verification. See [the repair report](reports/REPAIR_COMPLETION.md) for current evidence and remaining external blockers.

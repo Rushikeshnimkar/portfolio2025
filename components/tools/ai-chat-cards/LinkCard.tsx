@@ -141,7 +141,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({ links }) => {
       }
     });
 
-    return Object.entries(groups).filter(([_, categoryLinks]) => categoryLinks.length > 0);
+    return Object.entries(groups).filter(([, categoryLinks]) => categoryLinks.length > 0);
   };
 
   const groupedLinks = groupLinksByCategory();

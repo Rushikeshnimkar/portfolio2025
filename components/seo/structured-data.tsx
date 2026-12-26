@@ -1,24 +1,6 @@
+import { profile } from "@/data/portfolio/profile";
+/** Server-rendered metadata derived from the same identity as chat cards. */
 export function PersonSchema() {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Person",
-          name: "Rushikesh Nimkar",
-          url: "https://rushikeshnimkar.com",
-          sameAs: [
-            "https://github.com/Rushikeshnimkar",
-            "https://www.linkedin.com/in/rushikesh-nimkar-0961361ba/",
-            "https://x.com/RushikeshN22296"
-          ],
-          jobTitle: "Full Stack Developer",
-          knowsAbout: ["Web Development", "Blockchain", "TypeScript", "React", "Next.js"],
-          image: "/profile.jpg",
-          description: "Full Stack Developer specializing in Next.js, TypeScript, and Blockchain development."
-        })
-      }}
-    />
-  );
-} 
+  const data={"@context":"https://schema.org","@type":"Person",name:profile.name,url:profile.website,jobTitle:profile.title,sameAs:[profile.github,profile.linkedin]};
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}}/>;
+}

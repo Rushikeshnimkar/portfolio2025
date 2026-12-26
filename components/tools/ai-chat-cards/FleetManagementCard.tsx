@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaCode, FaGithub, FaRoad, FaCogs, FaClipboardList, FaUserCheck, FaChevronRight } from "react-icons/fa";
-import { MdOutlinePayments, MdDashboard, MdAirlineSeatReclineExtra } from "react-icons/md";
+import { FaGithub, FaRoad, FaUserCheck } from "react-icons/fa";
+import { MdDashboard, MdAirlineSeatReclineExtra } from "react-icons/md";
 import { BsCheckCircleFill } from "react-icons/bs";
 
 export interface WorkflowStep {

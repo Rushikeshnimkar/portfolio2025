@@ -11,7 +11,7 @@ export function Footer() {
         <div className="flex flex-col items-center space-y-4">
           <div className="flex space-x-6">
             <a
-              href="https://github.com/Rushikeshnimkar"
+              aria-label="GitHub" href="https://github.com/Rushikeshnimkar"
               target="_blank"
               rel="noopener noreferrer"
               className="text-ocean-mist hover:text-ocean-aqua hover:text-glow transition-colors"
@@ -19,7 +19,7 @@ export function Footer() {
               <FaGithub size={20} />
             </a>
             <a
-              href="https://www.linkedin.com/in/rushikesh-nimkar-0961361ba/"
+              aria-label="LinkedIn" href="https://www.linkedin.com/in/rushikesh-nimkar-0961361ba/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-ocean-mist hover:text-ocean-aqua hover:text-glow transition-colors"
@@ -27,7 +27,7 @@ export function Footer() {
               <FaLinkedin size={20} />
             </a>
             <a
-              href="https://twitter.com/RushikeshNimkar"
+              aria-label="X" href="https://x.com/RushikeshN22296"
               target="_blank"
               rel="noopener noreferrer"
               className="text-ocean-mist hover:text-ocean-aqua hover:text-glow transition-colors"
@@ -35,7 +35,7 @@ export function Footer() {
               <FaXTwitter size={20} />
             </a>
             <a
-              href="https://discord.com/users/748192618659315753"
+              aria-label="Discord" href="https://discord.com/users/748192618659315753"
               target="_blank"
               rel="noopener noreferrer"
               className="text-ocean-mist hover:text-ocean-aqua hover:text-glow transition-colors"

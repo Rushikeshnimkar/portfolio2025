@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-30",
+  "typecheck": "passed",
+  "scopedLint": { "status": "passed", "warnings": 0 },
+  "regressions": { "passed": 11, "failed": 0, "command": "npm test" },
+  "cssCompilation": "passed; theme-css-check.json",
+  "diffWhitespace": "passed",
+  "manifestLockDependenciesMatch": true,
+  "preExistingClippyChangesPreserved": true,
+  "productionBuild": { "status": "blocked", "reason": "spawn EPERM during next build" },
+  "developmentServer": { "status": "blocked", "reason": "spawn EPERM during next dev" },
+  "browserAcceptance": "not run",
+  "freshInstall": "not run; offline lockfile regeneration passed",
+  "liveProviders": "not called",
+  "deployment": "not performed"
+}

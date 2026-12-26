@@ -1,0 +1,24 @@
+{
+  "profileIndex": "rushikesh-portfolio",
+  "profileNamespace": "character-info",
+  "indexes": [
+    {
+      "name": "rushikesh-portfolio",
+      "count": 5,
+      "namespaces": {
+        "character-info": {
+          "recordCount": 5
+        }
+      }
+    },
+    {
+      "name": "theme",
+      "count": 66,
+      "namespaces": {
+        "": {
+          "recordCount": 66
+        }
+      }
+    }
+  ]
+}

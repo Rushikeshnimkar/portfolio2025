@@ -1,0 +1,7 @@
+const fs=require('fs');const ts=require('typescript');const vm=require('vm');
+function evaluate(file, suffix='', truncate){let code=fs.readFileSync(file,'utf8');if(truncate)code=code.slice(0,code.indexOf(truncate));code=code.replace(/^import .*;\r?\n/gm,'');const js=ts.transpileModule(code+'\n'+suffix,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;const context={exports:{}};vm.runInNewContext(js,context);return context.exports;}
+const skills=evaluate('app/api/analyze-skills/route.ts','exports.extract = extractSkillsFromText; exports.skills=PORTFOLIO_SKILLS;','// CORS check');
+const intents=evaluate('lib/chat/intent-detector.ts');
+const structured=evaluate('lib/chat/response-generator.ts');
+const result={skillCases:['React Docker AWS','react docker aws','React react','Next.js RESTful CI/CD','Angular Rust Swift'].map(input=>{const extracted=skills.extract(input);return {input,extracted,matched:extracted.filter(s=>skills.skills[s])}}),intentCases:['Tell me about your work experience','Can you help me?','Are you available?','What is your education?','What awards have you won?','Where are you based?'].map(input=>({input,intent:intents.detectQueryType(input)})),cards:['education','awards','experience','phone_contact','location_contact'].map(intent=>({intent,response:structured.generateStructuredResponse(intent)}))};
+fs.writeFileSync('reports/evidence/audit-reproductions.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));

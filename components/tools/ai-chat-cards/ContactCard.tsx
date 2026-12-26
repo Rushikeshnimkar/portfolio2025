@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import { FaEnvelope, FaGithub, FaLinkedin, FaDiscord } from "react-icons/fa";
 
 export interface Contact {
-  email: string;
+  email?: string;
+  location?: string;
   linkedin?: string;
   github?: string;
   phone?: string;
@@ -58,7 +59,7 @@ export const ContactCard: React.FC<ContactCardProps> = ({ contact }) => {
           animate="show"
           className="space-y-3"
         >
-          <motion.div 
+          {contact.email && <motion.div 
             variants={itemVariants}
             whileHover={{ x: 4 }}
             className="flex items-center gap-3 sm:gap-4 group"
@@ -72,7 +73,8 @@ export const ContactCard: React.FC<ContactCardProps> = ({ contact }) => {
             >
               {contact.email}
             </a>
-          </motion.div>
+          </motion.div>}
+          {contact.location && <p className="text-sm">{contact.location}</p>}
 
           {contact.linkedin && (
             <motion.div 

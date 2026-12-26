@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { IoSend, IoClose, IoRefresh } from "react-icons/io5";
+import { IoSend, IoClose } from "react-icons/io5";
 import { CgSpinner } from "react-icons/cg";
 import { predefinedPrompts } from "@/data/prompt-data";
 
@@ -15,8 +15,6 @@ interface UnifiedAIInputProps {
     isChatOpen: boolean;
     isInputVisible: boolean;
     buttonPosition: { right: number; bottom: number };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    themeHandlers: any;
     isThemeRequest: (text: string) => boolean;
 }
 
@@ -29,7 +27,6 @@ export const UnifiedAIInput: React.FC<UnifiedAIInputProps> = ({
     isChatOpen,
     isInputVisible,
     buttonPosition,
-    themeHandlers,
     isThemeRequest,
 }) => {
     const [windowWidth, setWindowWidth] = useState(0);
@@ -55,17 +52,28 @@ export const UnifiedAIInput: React.FC<UnifiedAIInputProps> = ({
 
     useEffect(() => {
         setWindowWidth(window.innerWidth);
-        const handleResize = () => setWindowWidth(window.innerWidth);
+        let resizeFrame: number | null = null;
+        const handleResize = () => {
+            if (resizeFrame !== null) return;
+            resizeFrame = requestAnimationFrame(() => {
+                resizeFrame = null;
+                setWindowWidth(window.innerWidth);
+            });
+        };
         window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
+        return () => {
+            window.removeEventListener("resize", handleResize);
+            if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
+        };
     }, []);
 
     // Focus management
     useEffect(() => {
         if (isInputVisible || isChatOpen) {
-            setTimeout(() => {
+            const timer = setTimeout(() => {
                 inputRef.current?.focus();
             }, 400); // Wait for animation
+            return () => clearTimeout(timer);
         }
     }, [isInputVisible, isChatOpen]);
 

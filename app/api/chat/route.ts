@@ -1,122 +1,15 @@
-/* eslint-disable */
-import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { ChatMessage } from "@/lib/chat/types";
+import { z } from "zod";
+import { endpoint, preflight, ApiError } from "@/lib/server/api";
+import { verifyToken } from "@/lib/chat/jwt";
 import { ChatWorkflow } from "@/lib/chat/workflow";
 import { needsWebSearch } from "@/lib/chat/intent-detector";
-import { verifyToken } from "@/lib/chat/jwt";
-
-// CORS check - uses ALLOWED_ORIGINS from env
-import { isAllowedOrigin } from "@/lib/cors";
-
-export async function POST(req: Request) {
-  // Performance monitoring
-  const startTime = performance.now();
-
-  // Check origin
-  const headersList = await headers();
-  const origin = headersList.get("origin");
-
-  // If origin is not allowed, return 403 Forbidden
-  if (!isAllowedOrigin(origin)) {
-    return new NextResponse(
-      JSON.stringify({ error: "Unauthorized origin lol noob" }),
-      {
-        status: 403,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  // JWT Authentication
-  const authHeader = headersList.get("authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return new NextResponse(
-      JSON.stringify({
-        error: "Authentication required",
-        message: "Missing or invalid authorization header",
-      }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": origin || "",
-        },
-      }
-    );
-  }
-
-  const token = authHeader.substring(7); // Remove "Bearer " prefix
-  const tokenVerification = verifyToken(token);
-
-  if (!tokenVerification.valid) {
-    return new NextResponse(
-      JSON.stringify({
-        error: "Authentication failed",
-        message: tokenVerification.error,
-      }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": origin || "",
-        },
-      }
-    );
-  }
-
-  // Optional: Add rate limiting based on JWT payload
-  const userPayload = tokenVerification.payload;
-  console.log("Authenticated user:", userPayload);
-
-  try {
-    const {
-      prompt,
-      messages: chatHistory,
-      sessionId,
-    } = (await req.json()) as {
-      prompt: string;
-      messages: ChatMessage[];
-      sessionId?: string;
-    };
-
-    console.log("Received authenticated request with prompt:", prompt);
-
-    // Check if the prompt likely needs web search
-    const isSearchQuery = needsWebSearch(prompt);
-
-    // Initialize workflow
-    const workflow = new ChatWorkflow(isSearchQuery);
-
-    // Process message
-    const response = await workflow.processMessage(prompt, chatHistory);
-
-    const endTime = performance.now();
-    console.log(`Request processed in ${(endTime - startTime).toFixed(2)}ms`);
-
-    return NextResponse.json({
-      response: response.content,
-      structuredContent: response.structuredContent,
-      hasStructuredData: !!response.structuredContent,
-      structuredDataType: response.structuredContent?.type,
-      isSearchPerformed: isSearchQuery,
-    });
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return new NextResponse(
-      JSON.stringify({
-        error: "Internal server error",
-        message: error instanceof Error ? error.message : "Unknown error",
-      }),
-      {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": origin || "",
-        },
-      }
-    );
-  }
-}
+const history = z.array(z.object({ type: z.enum(["user", "assistant"]), content: z.string().max(6000), timestamp: z.string().optional(), structuredContent: z.unknown().optional() }).strict()).max(20).refine(v => v.reduce((n, m) => n + m.content.length, 0) <= 16000, "Chat history is too long");
+export const maxDuration = 60;
+export const OPTIONS = preflight;
+export const POST = endpoint("chat", z.object({ prompt: z.string().trim().min(1).max(2000), messages: history.default([]), structuredResponse: z.boolean().optional() }).strict(), async (body, req) => {
+    const token = req.headers.get("authorization")?.replace(/^Bearer /, "");
+    if (!token || !verifyToken(token).valid)
+        throw new ApiError(401, "Authentication required");
+    const result = await new ChatWorkflow(needsWebSearch(body.prompt)).processMessage(body.prompt, body.messages);
+    return { response: result.content, structuredContent: result.structuredContent, hasStructuredData: !!result.structuredContent, isSearchPerformed: result.isSearchPerformed || false };
+});

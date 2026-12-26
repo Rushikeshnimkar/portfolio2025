@@ -13,11 +13,8 @@ export interface Message {
 /**
  * Structured content interface for formatted display elements
  */
-export interface StructuredContent {
-  type: "skills" | "projects" | "experience" | "contact" | "links" | "general" | "fleeman_project";
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  data: any;
-}
+export type { StructuredContent } from "@/lib/chat/card-schema";
+import type { StructuredContent } from "@/lib/chat/card-schema";
 
 /**
  * Props for the AIChatModal component
@@ -80,3 +77,5 @@ export interface ThemeChange {
   parent?: string;
   order?: string[];
 }
+
+export interface MessageDisplayProps {messages:Message[];isSearching:boolean;error:string;renderStructuredContent:(content:StructuredContent)=>ReactNode;}

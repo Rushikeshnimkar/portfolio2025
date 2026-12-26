@@ -1,0 +1,56 @@
+/* Theme overrides are opt-in. The unchanged default design lives in app/globals.css. */
+:root {
+  --theme-radius: 16px;
+  --theme-space: 1;
+  --theme-width: 80rem;
+  --theme-heading-scale: 1;
+  --theme-border: #5a4b32;
+  --theme-on-accent: #05060a;
+  --theme-body-font: var(--font-body), system-ui, sans-serif;
+  --theme-heading-font: var(--font-display), sans-serif;
+}
+:root {
+--ocean-midnight-rgb: 5 6 10;
+--ocean-deep-rgb: 12 14 20;
+--ocean-surface-rgb: 22 26 36;
+--ocean-aqua-rgb: 212 166 86;
+--ocean-cyan-rgb: 232 201 138;
+--ocean-teal-rgb: 110 180 200;
+--ocean-ice-rgb: 232 237 244;
+--ocean-mist-rgb: 138 146 163;
+}
+html[data-custom-theme="true"] body { color: var(--ocean-ice); font-family: var(--theme-body-font); }
+html[data-custom-theme="true"] #scene-background { background-color: var(--ocean-midnight); }
+html[data-custom-theme="true"] #scene-background > div { background: none !important; }
+html[data-custom-theme="true"] [data-theme-id] { zoom: var(--theme-text-scale, 1); }
+html[data-custom-theme="true"] :is(.font-chalk, .font-sans, .font-mono) { font-family: var(--theme-body-font); }
+html[data-custom-theme="true"] :is(h1, h2, h3, .font-display) :is(span, div) { font-family: var(--theme-heading-font); }
+html[data-custom-theme="true"] :is(#projects-grid .item, #layout-dialog .item) { background: var(--ocean-deep); color: var(--ocean-ice); border-color: var(--theme-border); }
+html[data-custom-theme="true"] :is(.chip, .item-tag) { color: var(--ocean-aqua); background: rgb(var(--ocean-aqua-rgb) / .08); border-color: var(--theme-border); }
+html[data-custom-theme="true"] [aria-label="AI chat"], html[data-custom-theme="true"] [data-clippy-balloon] { background: var(--ocean-deep) !important; color: var(--ocean-ice) !important; border-color: var(--theme-border) !important; }
+html[data-custom-theme="true"]  :is(h1, h2, h3, .font-display) { font-family: var(--theme-heading-font); }
+html[data-custom-theme="true"] [data-theme-id] { color: var(--ocean-ice); }
+html[data-custom-theme="true"] [data-theme-id][hidden] { display: none !important; }
+html[data-custom-theme="true"] [data-theme-id] :is(h1, h2, h3) { color: var(--scope-heading, inherit); }
+html[data-custom-theme="true"] [data-theme-id] .max-w-7xl { max-width: var(--theme-width); }
+html[data-custom-theme="true"] [data-theme-id] .max-w-6xl { max-width: min(72rem, var(--theme-width)); }
+html[data-custom-theme="true"] [data-theme-id] .max-w-5xl { max-width: min(64rem, var(--theme-width)); }
+html[data-custom-theme="true"] [data-theme-id] :is(.rounded-xl, .rounded-2xl, .rounded-3xl) { border-radius: var(--theme-radius); }
+html[data-custom-theme="true"] [data-theme-id] .py-12 { padding-block: calc(3rem * var(--theme-space)); }
+html[data-custom-theme="true"] [data-theme-id] .py-16 { padding-block: calc(4rem * var(--theme-space)); }
+html[data-custom-theme="true"] [data-theme-id] .py-20 { padding-block: calc(5rem * var(--theme-space)); }
+html[data-custom-theme="true"] [data-theme-id] .py-24 { padding-block: calc(6rem * var(--theme-space)); }
+html[data-custom-theme="true"] [data-theme-id] #projects-grid .item { border-radius: var(--theme-radius); }
+[data-density="compact"] { --theme-space: 0.75; }
+[data-density="spacious"] { --theme-space: 1.25; }
+[data-density="comfortable"] { --theme-space: 1; }
+[data-layout="compact"] { --theme-width: 64rem; }
+[data-layout="wide"] { --theme-width: 96rem; }
+html[data-custom-theme="true"] [data-theme-id] h1 { zoom: var(--theme-heading-scale); }
+html[data-custom-theme="true"] [data-theme-id] h2 { zoom: var(--theme-heading-scale); }
+html[data-custom-theme="true"] :is(input, textarea, select) { color: var(--ocean-ice); }
+html[data-custom-theme="true"] :is(select, option) { background: var(--ocean-deep); }
+html[data-custom-theme="true"] :is(.glass, .glass-strong) { background: rgb(var(--ocean-deep-rgb) / .94); }
+html[data-custom-theme="true"] .text-gradient-ocean { background-image: linear-gradient(110deg, var(--ocean-ice), var(--ocean-cyan), var(--ocean-aqua)); }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 10000; padding: 12px; background: var(--ocean-deep); transform: translateY(-150%); }
+.skip-link:focus { transform: none; }

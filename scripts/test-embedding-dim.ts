@@ -19,7 +19,7 @@ async function main() {
             apiKey: process.env.GOOGLE_API_KEY!,
             modelName: "models/gemini-embedding-001",
             taskType: TaskType.RETRIEVAL_DOCUMENT,
-            // @ts-ignore - Trying to pass it even if not in types
+            // @ts-expect-error SDK private diagnostic field - Trying to pass it even if not in types
             outputDimensionality: 768,
         });
 

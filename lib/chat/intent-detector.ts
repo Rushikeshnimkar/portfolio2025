@@ -43,7 +43,7 @@ const PROJECTS_PATTERN =
 const EXPERIENCE_PATTERN =
     /experience|work history|job|career|background|employment|company|position|role/i;
 const EDUCATION_PATTERN =
-    /education|degree|university|college|school|academic|study|studied|aissms|engineering|be|computer|pune/i;
+    /education|degree|university|college|school|academic|study|studied|aissms|engineering|computer|pune/i;
 const CONTACT_PATTERN =
     /contact|email|phone|reach|get in touch|connect|social media|linkedin|github|twitter|message|call/i;
 const AWARDS_PATTERN =
@@ -53,7 +53,7 @@ const LINKS_PATTERN =
 
 // Add more specific patterns for individual link types
 const RESUME_PATTERN = /resume|cv|curriculum vitae/i;
-const GITHUB_PATTERN = /github|code|repository|repositories|source code/i;
+const GITHUB_PATTERN = /\b(github|repository|repositories|source code)\b/i;
 const LINKEDIN_PATTERN = /linkedin|professional profile|professional network/i;
 const PORTFOLIO_PATTERN = /portfolio website|personal website|portfolio site/i;
 const PROJECT_LINKS_PATTERN =
@@ -80,6 +80,7 @@ const FLEEMAN_PATTERN =
 export function detectQueryType(message: string): string | null {
     const lowerMessage = message.toLowerCase();
 
+    if (/\b(work experience|work history|employment|career|job history)\b/i.test(lowerMessage)) return "experience";
     // Check for specific project types
     if (
         GITSPLIT_PATTERN.test(lowerMessage) &&

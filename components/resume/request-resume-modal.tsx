@@ -16,6 +16,8 @@ import {
   FiExternalLink,
 } from "react-icons/fi";
 
+import { useSendKey } from "@/features/contact/useSendKey";
+
 interface RequestResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -27,6 +29,7 @@ export default function RequestResumeModal({
   onClose,
   email = "rushikeshnimkar396@gmail.com",
 }: RequestResumeModalProps) {
+  const sendKey = useSendKey();
   const [requesterEmail, setRequesterEmail] = useState("");
   const [requesterName, setRequesterName] = useState("");
   const [companyName, setCompanyName] = useState("");
@@ -126,7 +129,8 @@ export default function RequestResumeModal({
     try {
       const response = await fetch("/api/send-email", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": sendKey({emailContent, emailSubject, requesterEmail, requesterName}) },
+        signal: AbortSignal.timeout(45000),
         body: JSON.stringify({
           content: emailContent,
           prompt: "Resume Request",

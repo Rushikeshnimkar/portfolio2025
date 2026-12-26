@@ -14,7 +14,6 @@ interface TextGenerationEffectProps {
 export const TextGenerationEffect: React.FC<TextGenerationEffectProps> = ({
   text,
   className = "",
-  once = false,
   interval = 0.03,
   onComplete,
   speed = "normal",
@@ -23,7 +22,8 @@ export const TextGenerationEffect: React.FC<TextGenerationEffectProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isGenerating, setIsGenerating] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [hasStarted, setHasStarted] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   // Determine actual interval based on speed
   const actualInterval =
@@ -44,20 +44,17 @@ export const TextGenerationEffect: React.FC<TextGenerationEffectProps> = ({
     setDisplayedText("");
     setCurrentIndex(0);
     setIsGenerating(true);
-    setHasStarted(false);
   }, [text]);
 
   useEffect(() => {
-    if (!text || (once && hasStarted)) return;
-
-    setHasStarted(true);
+    if (!text || !isGenerating) return;
 
     // For instant mode, just set the full text immediately
     if (speed === "instant") {
       setDisplayedText(text);
       setCurrentIndex(text.length);
       setIsGenerating(false);
-      if (onComplete) onComplete();
+      onCompleteRef.current?.();
       return;
     }
 
@@ -73,7 +70,7 @@ export const TextGenerationEffect: React.FC<TextGenerationEffectProps> = ({
       } else {
         // Finished generating
         setIsGenerating(false);
-        if (onComplete) onComplete();
+        onCompleteRef.current?.();
       }
     }, actualInterval * 1000);
 
@@ -82,9 +79,7 @@ export const TextGenerationEffect: React.FC<TextGenerationEffectProps> = ({
     currentIndex,
     text,
     actualInterval,
-    once,
-    hasStarted,
-    onComplete,
+    isGenerating,
     speed,
     chunkSize,
   ]);

@@ -8,6 +8,9 @@ import ConsoleMessage from "@/components/console-message";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import "./globals.css";
+import "@/features/theme/theme.css";
+import { ThemeProvider, ThemeScope } from "@/features/theme/ThemeProvider";
+import { PersonSchema } from "@/components/seo/structured-data";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-display",
@@ -39,7 +42,7 @@ export default function RootLayout({
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="canonical" href="https://rushikeshnimkar.com" />
+
         <link rel="icon" href="/favicon.ico" />
         <meta name="theme-color" content="#05060a" />
         <meta name="robots" content="index, follow" />
@@ -62,14 +65,18 @@ export default function RootLayout({
       <body
         className={`${spaceGrotesk.variable} ${plexSans.variable} ${plexMono.variable} antialiased min-h-screen flex flex-col`}
       >
+        <ThemeProvider>
+        <PersonSchema />
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <ConsoleMessage />
-        <Navbar />
+        <ThemeScope id="navigation"><Navbar /></ThemeScope>
         <div className="relative z-10 flex-grow flex flex-col">
           {children}
           <SpeedInsights />
           <Footer />
         </div>
         <Analytics />
+        </ThemeProvider>
       </body>
     </html>
   );

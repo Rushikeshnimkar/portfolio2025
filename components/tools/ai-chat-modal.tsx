@@ -16,18 +16,7 @@ import {
 import { MessageDisplay } from "./ai-chat/chat-components";
 import { AIChatModalProps } from "./ai-chat/types";
 
-interface StructuredContent {
-  type:
-    | "skills"
-    | "projects"
-    | "experience"
-    | "contact"
-    | "links"
-    | "general"
-    | "fleeman_project";
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  data: any;
-}
+import type { StructuredContent } from "@/lib/chat/card-schema";
 
 export function AIChatModal({
   isOpen,
@@ -73,6 +62,9 @@ export function AIChatModal({
         return <LinkCard links={content.data} />;
       case "fleeman_project":
         return <FleetManagementCard data={content.data} />;
+      case "education":
+      case "awards":
+        return <div className="space-y-4 mt-3">{content.data.map(item => <article key={item.title}><h3 className="font-semibold">{item.title}</h3><p>{item.institution} {item.period}</p><p>{item.description}</p></article>)}</div>;
       default:
         return null;
     }
